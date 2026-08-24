@@ -284,8 +284,10 @@ watch(index, async () => {
         </div>
       </div>
 
-      <!-- Right column: scrolls as one unit, so panels keep their natural
-           height instead of competing for a fixed budget. -->
+      <!-- Right column: panels sit fixed and each scrolls internally. The
+           column's own overflow is a safety valve — on a short viewport the
+           fixed panels plus the Steps floor can exceed the available height,
+           and scrolling beats clipping. -->
       <div class="flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto pr-1">
         <!-- Variables: the scalars the instrumented structures never see -->
         <section class="shrink-0 rounded-2xl bg-white/[0.03] p-4 ring-1 ring-white/10">
@@ -356,15 +358,17 @@ watch(index, async () => {
           </ol>
         </section>
 
-        <!-- Steps: the chronological operation log. Natural height — the
-             column around it scrolls, so the list is never squeezed to zero
-             by the panels above it. -->
-        <section class="shrink-0 rounded-2xl bg-white/[0.03] p-4 ring-1 ring-white/10">
-          <header class="mb-3 flex items-center justify-between">
+        <!-- Steps: fixed box, scrolled internally, so Variables and Memory
+             stay put while the trace moves. flex-1 claims the leftover
+             height, and min-h is the floor that keeps it from collapsing —
+             without it, the shrink-0 panels above take the whole budget and
+             this list gets squeezed to zero. -->
+        <section class="flex min-h-[15rem] flex-1 flex-col rounded-2xl bg-white/[0.03] p-4 ring-1 ring-white/10">
+          <header class="mb-3 flex shrink-0 items-center justify-between">
             <h3 class="text-xs tracking-wide text-dimmed uppercase">Steps</h3>
             <span class="font-mono text-xs text-dimmed">{{ index }} / {{ trace.length }}</span>
           </header>
-          <ol ref="logEl" class="space-y-0.5">
+          <ol ref="logEl" class="min-h-0 flex-1 space-y-0.5 overflow-y-auto pr-1">
             <li
               v-for="(e, i) in trace"
               :key="i"
