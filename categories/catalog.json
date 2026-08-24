@@ -1,0 +1,272 @@
+{
+  "$comment": "Single source of truth for the pattern taxonomy. The app reads this to render the catalog; content files (PATTERN.md, solution.py, problem.json) are looked up per slug and a pattern's status is derived from which of them exist. Adding a pattern means adding an entry here and creating categories/<slug>/.",
+  "phases": [
+    { "id": "foundations", "title": "Array, string & hash foundations", "weeks": "1–3" },
+    { "id": "stacks", "title": "Stacks", "weeks": "4" },
+    { "id": "linked-lists", "title": "Linked lists", "weeks": "5" },
+    { "id": "heaps-search", "title": "Heaps & search", "weeks": "6–7" },
+    { "id": "trees", "title": "Trees & tries", "weeks": "8–9" },
+    { "id": "graphs", "title": "Graphs", "weeks": "10–11" },
+    { "id": "search-greedy", "title": "Backtracking & greedy", "weeks": "12–13" },
+    { "id": "dp", "title": "Dynamic Programming", "weeks": "14–17" },
+    { "id": "bits-math", "title": "Bit manipulation & math", "weeks": "18" },
+    { "id": "strings", "title": "String algorithms", "weeks": "19" },
+    { "id": "systems", "title": "Systems-flavored DSA", "weeks": "20–22" },
+    { "id": "synthesis", "title": "Synthesis & advanced", "weeks": "23–24" }
+  ],
+  "patterns": [
+    {
+      "slug": "two-pointers",
+      "title": "Two Pointers",
+      "phase": "foundations",
+      "summary": "Converging pointers on sorted input, and same-direction partitioning.",
+      "tell": "Input is sorted (or cheaply sortable) and you're hunting a pair or triple.",
+      "related": ["sliding-window", "fast-slow-pointers"]
+    },
+    {
+      "slug": "sliding-window",
+      "title": "Sliding Window",
+      "phase": "foundations",
+      "summary": "Fixed and variable-size windows over a contiguous range; shrink on violation.",
+      "tell": "You want the best contiguous run satisfying some condition.",
+      "related": ["two-pointers", "hashing-patterns"]
+    },
+    {
+      "slug": "hashing-patterns",
+      "title": "Hashing Patterns",
+      "phase": "foundations",
+      "summary": "Frequency counting, prefix-sum + hashmap, and grouping by a derived key.",
+      "tell": "You keep asking \"have I seen this before?\" or \"how many of these?\".",
+      "related": ["sliding-window", "cyclic-sort"]
+    },
+    {
+      "slug": "cyclic-sort",
+      "title": "Cyclic Sort",
+      "phase": "foundations",
+      "summary": "Place each value at its own index to find missing or duplicated numbers in O(1) space.",
+      "tell": "Values are a permutation of 1..n (or 0..n) and you need the missing/duplicate one.",
+      "related": ["hashing-patterns"]
+    },
+    {
+      "slug": "stack-patterns",
+      "title": "Stack Patterns",
+      "phase": "stacks",
+      "summary": "Monotonic stacks, expression parsing, and matching or nesting problems.",
+      "tell": "You need the next greater/smaller element, or something must nest correctly.",
+      "related": ["sliding-window"]
+    },
+    {
+      "slug": "fast-slow-pointers",
+      "title": "Fast & Slow Pointers",
+      "phase": "linked-lists",
+      "summary": "Cycle detection, finding the middle, and palindrome checks in O(1) space.",
+      "tell": "A linked structure that might loop, or you need the midpoint in one pass.",
+      "related": ["linked-list-patterns", "two-pointers"]
+    },
+    {
+      "slug": "linked-list-patterns",
+      "title": "Linked List Patterns",
+      "phase": "linked-lists",
+      "summary": "In-place reversal (whole, sublist, k-group) plus construction and merge problems.",
+      "tell": "Pointer rewiring where copying to an array would defeat the point.",
+      "related": ["fast-slow-pointers"]
+    },
+    {
+      "slug": "top-k-heap",
+      "title": "Top-K / Heap",
+      "phase": "heaps-search",
+      "summary": "K largest/smallest, two heaps for a running median, and K-way merges.",
+      "tell": "You want the top/bottom K, or a running order statistic over a stream.",
+      "related": ["binary-search"]
+    },
+    {
+      "slug": "merge-intervals",
+      "title": "Merge Intervals",
+      "phase": "heaps-search",
+      "summary": "Overlap merging and insertion, plus interval scheduling.",
+      "tell": "Inputs are ranges and you care where they overlap.",
+      "related": ["greedy"]
+    },
+    {
+      "slug": "binary-search",
+      "title": "Binary Search",
+      "phase": "heaps-search",
+      "summary": "Classic search on sorted data, and binary search on the answer space.",
+      "tell": "A monotonic predicate — once true, true forever after.",
+      "related": ["two-pointers", "top-k-heap"]
+    },
+    {
+      "slug": "tree-bfs-dfs",
+      "title": "Tree BFS & DFS",
+      "phase": "trees",
+      "summary": "Level-order traversal, pre/in/post-order DFS, BST properties, and path problems.",
+      "tell": "Hierarchical data where the answer depends on subtree results.",
+      "related": ["graph-bfs-dfs", "dp-tree"]
+    },
+    {
+      "slug": "trie-patterns",
+      "title": "Trie Patterns",
+      "phase": "trees",
+      "summary": "Prefix search, autocomplete, and word-grid search.",
+      "tell": "Many strings sharing prefixes, queried by prefix.",
+      "related": ["tree-bfs-dfs", "string-algorithms"]
+    },
+    {
+      "slug": "graph-bfs-dfs",
+      "title": "Graph BFS & DFS",
+      "phase": "graphs",
+      "summary": "Traversal and components, topological sort, shortest paths, and MST.",
+      "tell": "Entities with relationships, and reachability or distance matters.",
+      "related": ["union-find", "tree-bfs-dfs"]
+    },
+    {
+      "slug": "union-find",
+      "title": "Union-Find",
+      "phase": "graphs",
+      "summary": "Dynamic connectivity, Kruskal's MST, and cycle detection.",
+      "tell": "Repeatedly merging groups and asking \"are these two connected?\".",
+      "related": ["graph-bfs-dfs"]
+    },
+    {
+      "slug": "backtracking",
+      "title": "Backtracking",
+      "phase": "search-greedy",
+      "summary": "Subsets, permutations, combinations, and constraint satisfaction with pruning.",
+      "tell": "You must enumerate candidates, and pruning beats brute force.",
+      "related": ["dp-bitmask", "tree-bfs-dfs"]
+    },
+    {
+      "slug": "greedy",
+      "title": "Greedy",
+      "phase": "search-greedy",
+      "summary": "Activity selection and exchange-argument problems.",
+      "tell": "A locally optimal choice is provably globally optimal.",
+      "related": ["merge-intervals", "dp-1d"]
+    },
+    {
+      "slug": "dp-1d",
+      "title": "DP — 1D",
+      "phase": "dp",
+      "summary": "Linear state: climbing stairs, house robber, longest increasing subsequence.",
+      "tell": "The answer at i depends on a fixed number of earlier answers.",
+      "related": ["greedy", "dp-2d-grid"]
+    },
+    {
+      "slug": "dp-2d-grid",
+      "title": "DP — 2D & Grid",
+      "phase": "dp",
+      "summary": "Grid paths, edit distance, and longest common subsequence.",
+      "tell": "State needs two indices — usually positions in two sequences.",
+      "related": ["dp-1d", "dp-interval"]
+    },
+    {
+      "slug": "dp-knapsack",
+      "title": "DP — Knapsack Family",
+      "phase": "dp",
+      "summary": "0/1 knapsack, unbounded knapsack, subset-sum, and coin change.",
+      "tell": "Choosing items under a capacity budget.",
+      "related": ["dp-1d", "dp-bitmask"]
+    },
+    {
+      "slug": "dp-interval",
+      "title": "DP — Interval",
+      "phase": "dp",
+      "summary": "Matrix-chain multiplication, burst balloons, palindrome partitioning.",
+      "tell": "The answer for a range depends on splitting it at some k.",
+      "related": ["dp-2d-grid"]
+    },
+    {
+      "slug": "dp-tree",
+      "title": "DP — Tree",
+      "phase": "dp",
+      "summary": "Rerooting, tree diameter, and house-robber-on-a-tree.",
+      "tell": "DP where the recurrence runs over children, not indices.",
+      "related": ["tree-bfs-dfs", "dp-1d"]
+    },
+    {
+      "slug": "dp-bitmask",
+      "title": "DP — Bitmask",
+      "phase": "dp",
+      "summary": "Subset state compressed into an integer: TSP, assignment problems.",
+      "tell": "n is small (≤ ~20) and state is \"which subset have I used?\".",
+      "related": ["backtracking", "bit-manipulation"]
+    },
+    {
+      "slug": "dp-graphs",
+      "title": "DP on Graphs",
+      "phase": "dp",
+      "summary": "DAG shortest/longest paths and Bellman-Ford as DP over edges.",
+      "tell": "The graph is acyclic (or layered) so states have a safe evaluation order.",
+      "related": ["graph-bfs-dfs", "dp-1d"]
+    },
+    {
+      "slug": "bit-manipulation",
+      "title": "Bit Manipulation",
+      "phase": "bits-math",
+      "summary": "XOR tricks, bitmasking, and counting set bits.",
+      "tell": "Pairing/cancelling behaviour, or state that fits in a machine word.",
+      "related": ["dp-bitmask", "math-number-theory"]
+    },
+    {
+      "slug": "math-number-theory",
+      "title": "Math & Number Theory",
+      "phase": "bits-math",
+      "summary": "GCD/LCM, primes and the sieve, modular arithmetic, combinatorics.",
+      "tell": "Divisibility, primality, or counting arrangements.",
+      "related": ["bit-manipulation"]
+    },
+    {
+      "slug": "string-algorithms",
+      "title": "String Algorithms",
+      "phase": "strings",
+      "summary": "KMP, Z-function, Rabin-Karp, palindromes, and suffix structures.",
+      "tell": "Substring search or structure where the naive scan is too slow.",
+      "related": ["trie-patterns", "hashing-patterns"]
+    },
+    {
+      "slug": "cache-design",
+      "title": "Cache Design (LRU / LFU)",
+      "phase": "systems",
+      "summary": "Fixed-capacity caches with O(1) get and put — the real thing, not the toy.",
+      "tell": "Bounded memory with an eviction policy.",
+      "related": ["hashing-patterns", "linked-list-patterns"],
+      "build": true
+    },
+    {
+      "slug": "rate-limiting",
+      "title": "Rate Limiting",
+      "phase": "systems",
+      "summary": "Token bucket and sliding-window counters.",
+      "tell": "Bounding events per unit time.",
+      "related": ["sliding-window"],
+      "build": true
+    },
+    {
+      "slug": "consistent-hashing",
+      "title": "Consistent Hashing",
+      "phase": "systems",
+      "summary": "Hash rings with virtual nodes for sharding and load distribution.",
+      "tell": "Distributing keys across nodes where nodes come and go.",
+      "related": ["hashing-patterns"],
+      "build": true
+    },
+    {
+      "slug": "concurrency-primitives",
+      "title": "Concurrency Primitives",
+      "phase": "systems",
+      "summary": "Producer–consumer, bounded buffers, and thread pools.",
+      "tell": "Shared state across workers that must stay correct under interleaving.",
+      "related": ["cache-design"],
+      "build": true
+    },
+    {
+      "slug": "range-queries",
+      "title": "Range Queries",
+      "phase": "synthesis",
+      "summary": "Segment trees, Fenwick trees, and sparse tables.",
+      "tell": "Repeated range aggregates with updates in between.",
+      "related": ["binary-search", "tree-bfs-dfs"],
+      "advanced": true
+    }
+  ]
+}

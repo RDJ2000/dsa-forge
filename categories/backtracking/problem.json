@@ -1,0 +1,12 @@
+{
+  "tests": [
+    { "args": [[1, 2]], "expect": [[], [2], [1], [1, 2]] },
+    { "args": [[]], "expect": [[]] },
+    { "args": [[7]], "expect": [[], [7]] }
+  ],
+  "scaling": {
+    "generator": "args = [list(range(n))]",
+    "sizes": [4, 6, 8, 10, 12]
+  },
+  "expected": { "time": "O(2^n)", "space": "O(2^n)" }
+}

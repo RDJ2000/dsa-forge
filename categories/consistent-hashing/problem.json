@@ -1,0 +1,11 @@
+{
+  "tests": [
+    { "args": [["a"], 1, [1, 2]], "expect": ["a", "a"] },
+    { "args": [["a", "b"], 2, []], "expect": [] }
+  ],
+  "scaling": {
+    "generator": "args = [['n' + str(i) for i in range(8)], 4, list(range(n))]",
+    "sizes": [50, 100, 200, 400, 800]
+  },
+  "expected": { "time": "O(n)", "space": "O(n)" }
+}

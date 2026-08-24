@@ -1,0 +1,13 @@
+{
+  "tests": [
+    { "args": [["apple", "app", "apply", "banana"], "app"], "expect": 3 },
+    { "args": [["apple", "app", "apply", "banana"], "ban"], "expect": 1 },
+    { "args": [["apple", "app"], "xyz"], "expect": 0 },
+    { "args": [[], "a"], "expect": 0 }
+  ],
+  "scaling": {
+    "generator": "args = [['ab' + str(i) for i in range(n)], 'ab']",
+    "sizes": [50, 100, 200, 400, 800]
+  },
+  "expected": { "time": "O(n)", "space": "O(n)" }
+}

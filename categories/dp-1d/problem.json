@@ -1,0 +1,14 @@
+{
+  "tests": [
+    { "args": [[1, 2, 3, 1]], "expect": 4 },
+    { "args": [[2, 7, 9, 3, 1]], "expect": 12 },
+    { "args": [[]], "expect": 0 },
+    { "args": [[5]], "expect": 5 }
+  ],
+  "scaling": {
+    "generator": "args = [[(i * 7) % 13 for i in range(n)]]",
+    "sizes": [4, 6, 8, 10, 12]
+  },
+  "expected": { "time": "O(n)", "space": "O(1)" },
+  "visualize": { "sequence": "nums", "pointers": ["i"] }
+}

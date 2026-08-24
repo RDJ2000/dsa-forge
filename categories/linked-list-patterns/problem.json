@@ -1,0 +1,14 @@
+{
+  "tests": [
+    { "args": [[1, 2, 4], [1, 3, 4]], "expect": [1, 1, 2, 3, 4, 4] },
+    { "args": [[], []], "expect": [] },
+    { "args": [[], [0]], "expect": [0] },
+    { "args": [[1, 5, 9], [2, 3]], "expect": [1, 2, 3, 5, 9] }
+  ],
+  "scaling": {
+    "generator": "args = [list(range(0, 2 * n, 2)), list(range(1, 2 * n, 2))]",
+    "sizes": [50, 100, 200, 400, 800]
+  },
+  "expected": { "time": "O(n)", "space": "O(n)" },
+  "visualize": { "sequence": "a", "pointers": ["i"] }
+}

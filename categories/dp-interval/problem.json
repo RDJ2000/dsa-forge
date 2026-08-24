@@ -1,0 +1,13 @@
+{
+  "tests": [
+    { "args": ["bbbab"], "expect": 4 },
+    { "args": ["cbbd"], "expect": 2 },
+    { "args": ["a"], "expect": 1 },
+    { "args": [""], "expect": 0 }
+  ],
+  "scaling": {
+    "generator": "args = ['ab' * (n // 2)]",
+    "sizes": [8, 16, 32, 64, 128]
+  },
+  "expected": { "time": "O(n²)", "space": "O(n²)" }
+}
