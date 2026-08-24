@@ -64,7 +64,11 @@ async function runSolution() {
          height cap of its own — a fixed-height, self-scrolling sidebar is
          exactly what was clipping the live diagram, so results live outside
          this grid entirely (below) where they can use the full page width. -->
-    <div class="grid gap-12 lg:grid-cols-[minmax(0,1fr)_28rem] lg:items-start 2xl:grid-cols-[minmax(0,1fr)_32rem] 2xl:gap-16">
+    <!-- Base track is minmax(0,1fr), not the implicit `auto`: an auto track
+         refuses to shrink below its content's min-content width, so a long
+         code line in the prose pushed this column wider than the viewport
+         on narrow screens. -->
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[minmax(0,1fr)_28rem] lg:items-start 2xl:grid-cols-[minmax(0,1fr)_32rem] 2xl:gap-16">
       <div class="min-w-0 max-w-[74ch]">
         <RouterLink to="/patterns" class="text-sm text-muted hover:text-primary">← patterns</RouterLink>
         <div class="mt-3 flex flex-wrap items-center gap-3">

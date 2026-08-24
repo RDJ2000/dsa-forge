@@ -182,11 +182,13 @@ watch(index, async () => {
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col gap-3">
-    <!-- Bento: code fills the left; everything else stacks right. Panels are
-         flex children with min-h-0 rather than fixed vh caps, so they stretch
-         to whatever the viewport gives them instead of leaving dead space. -->
+    <!-- Bento: code + its player on the left, inspector panels on the right.
+         The player sits under the code it drives rather than spanning the
+         full width, and the right column scrolls as one — its panels have
+         natural height, so a long trace extends the column instead of
+         crushing the Steps list to zero. -->
     <div class="grid min-h-0 flex-1 gap-3 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-      <!-- Left column: code only, filling the full height -->
+      <!-- Left column: code, then the playback controls beneath it -->
       <div class="flex min-h-0 min-w-0 flex-col gap-3">
       <!-- Code, with the executing line highlighted -->
       <section class="flex min-h-0 flex-1 flex-col rounded-2xl bg-white/[0.03] p-4 ring-1 ring-white/10">
@@ -215,10 +217,76 @@ watch(index, async () => {
         </div>
       </section>
 
+        <!-- Player: explanation + scrubber + transport, directly under the
+             code it drives. shrink-0 so the code panel above absorbs slack. -->
+        <div
+          class="flex shrink-0 flex-col gap-2 rounded-2xl bg-black/80 px-4 py-3 ring-1 ring-white/15 backdrop-blur-2xl"
+        >
+          <section
+            v-if="note"
+            class="rounded-xl bg-primary/10 px-3 py-2 ring-1 transition-colors"
+            :class="currentEvent?.op === 'note' ? 'ring-primary' : 'ring-primary/25'"
+          >
+            <h3 class="mb-0.5 text-xs tracking-wide text-primary/70 uppercase">Why this step matters</h3>
+            <p class="text-sm text-default">{{ note }}</p>
+          </section>
+
+          <USlider v-model="index" :min="0" :max="trace.length" :step="1" @change="stop" />
+
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <UButton icon="i-lucide-rotate-ccw" color="neutral" variant="ghost" square :disabled="index === 0" @click="restart">
+              <span class="sr-only">Restart</span>
+            </UButton>
+            <UButton icon="i-lucide-chevron-left" color="neutral" variant="subtle" :disabled="index === 0" @click="stepPrev">
+              Prev
+            </UButton>
+            <UButton :icon="playing ? 'i-lucide-pause' : 'i-lucide-play'" color="primary" @click="toggle">
+              {{ playing ? 'Pause' : 'Play' }}
+            </UButton>
+            <UButton
+              trailing-icon="i-lucide-chevron-right"
+              color="neutral"
+              variant="subtle"
+              :disabled="index === trace.length"
+              @click="stepNext"
+            >
+              Next
+            </UButton>
+
+            <span class="mx-1 h-6 w-px bg-white/10" />
+
+            <UButton
+              icon="i-lucide-lightbulb"
+              color="neutral"
+              variant="subtle"
+              :disabled="!notes.length"
+              :title="notes.length ? 'Jump to the next authored insight' : 'This solution has no Counter.mark() notes'"
+              @click="nextInsight"
+            >
+              Insight
+            </UButton>
+
+            <div class="flex items-center gap-1 rounded-lg p-0.5 ring-1 ring-white/10">
+              <button
+                v-for="s in [0.5, 1, 2]"
+                :key="s"
+                type="button"
+                class="rounded-md px-2 py-1 font-mono text-xs transition-colors"
+                :class="speed === s ? 'bg-primary/20 text-primary' : 'text-dimmed hover:text-default'"
+                @click="speed = s"
+              >{{ s }}x</button>
+            </div>
+          </div>
+          <p class="text-center text-xs text-dimmed">
+            <kbd class="font-mono">←</kbd> / <kbd class="font-mono">→</kbd> step ·
+            <kbd class="font-mono">space</kbd> play
+          </p>
+        </div>
       </div>
 
-      <!-- Right column: variables, sequence, memory, call stack, steps -->
-      <div class="flex min-h-0 min-w-0 flex-col gap-3">
+      <!-- Right column: scrolls as one unit, so panels keep their natural
+           height instead of competing for a fixed budget. -->
+      <div class="flex min-h-0 min-w-0 flex-col gap-3 overflow-y-auto pr-1">
         <!-- Variables: the scalars the instrumented structures never see -->
         <section class="shrink-0 rounded-2xl bg-white/[0.03] p-4 ring-1 ring-white/10">
           <header class="mb-3 flex items-center justify-between">
@@ -288,14 +356,15 @@ watch(index, async () => {
           </ol>
         </section>
 
-        <!-- Steps: the chronological operation log. Last in the column and
-             flex-1, so it soaks up whatever height the panels above leave. -->
-        <section class="flex min-h-0 flex-1 flex-col rounded-2xl bg-white/[0.03] p-4 ring-1 ring-white/10">
-          <header class="mb-3 flex shrink-0 items-center justify-between">
+        <!-- Steps: the chronological operation log. Natural height — the
+             column around it scrolls, so the list is never squeezed to zero
+             by the panels above it. -->
+        <section class="shrink-0 rounded-2xl bg-white/[0.03] p-4 ring-1 ring-white/10">
+          <header class="mb-3 flex items-center justify-between">
             <h3 class="text-xs tracking-wide text-dimmed uppercase">Steps</h3>
             <span class="font-mono text-xs text-dimmed">{{ index }} / {{ trace.length }}</span>
           </header>
-          <ol ref="logEl" class="min-h-0 flex-1 space-y-0.5 overflow-y-auto pr-1">
+          <ol ref="logEl" class="space-y-0.5">
             <li
               v-for="(e, i) in trace"
               :key="i"
@@ -319,73 +388,6 @@ watch(index, async () => {
           </ol>
         </section>
       </div>
-    </div>
-
-    <!-- Footer: explanation + controls together. The note lives here rather
-         than in the bento so the "why" is never separated from the step
-         buttons that produced it. shrink-0 keeps it at natural height while
-         the bento above absorbs the remaining space. -->
-    <div
-      class="flex shrink-0 flex-col gap-2 rounded-2xl bg-black/80 px-4 py-3 ring-1 ring-white/15 backdrop-blur-2xl"
-    >
-      <section
-        v-if="note"
-        class="rounded-xl bg-primary/10 px-3 py-2 ring-1 transition-colors"
-        :class="currentEvent?.op === 'note' ? 'ring-primary' : 'ring-primary/25'"
-      >
-        <h3 class="mb-0.5 text-xs tracking-wide text-primary/70 uppercase">Why this step matters</h3>
-        <p class="text-sm text-default">{{ note }}</p>
-      </section>
-
-      <USlider v-model="index" :min="0" :max="trace.length" :step="1" @change="stop" />
-      <div class="flex flex-wrap items-center justify-center gap-2">
-        <UButton icon="i-lucide-rotate-ccw" color="neutral" variant="ghost" square :disabled="index === 0" @click="restart">
-          <span class="sr-only">Restart</span>
-        </UButton>
-        <UButton icon="i-lucide-chevron-left" color="neutral" variant="subtle" :disabled="index === 0" @click="stepPrev">
-          Prev
-        </UButton>
-        <UButton :icon="playing ? 'i-lucide-pause' : 'i-lucide-play'" color="primary" @click="toggle">
-          {{ playing ? 'Pause' : 'Play' }}
-        </UButton>
-        <UButton
-          trailing-icon="i-lucide-chevron-right"
-          color="neutral"
-          variant="subtle"
-          :disabled="index === trace.length"
-          @click="stepNext"
-        >
-          Next
-        </UButton>
-
-        <span class="mx-1 h-6 w-px bg-white/10" />
-
-        <UButton
-          icon="i-lucide-lightbulb"
-          color="neutral"
-          variant="subtle"
-          :disabled="!notes.length"
-          :title="notes.length ? 'Jump to the next authored insight' : 'This solution has no Counter.mark() notes'"
-          @click="nextInsight"
-        >
-          Insight
-        </UButton>
-
-        <div class="flex items-center gap-1 rounded-lg p-0.5 ring-1 ring-white/10">
-          <button
-            v-for="s in [0.5, 1, 2]"
-            :key="s"
-            type="button"
-            class="rounded-md px-2 py-1 font-mono text-xs transition-colors"
-            :class="speed === s ? 'bg-primary/20 text-primary' : 'text-dimmed hover:text-default'"
-            @click="speed = s"
-          >{{ s }}x</button>
-        </div>
-      </div>
-      <p class="text-center text-xs text-dimmed">
-        <kbd class="font-mono">←</kbd> / <kbd class="font-mono">→</kbd> step ·
-        <kbd class="font-mono">space</kbd> play
-      </p>
     </div>
   </div>
 </template>
