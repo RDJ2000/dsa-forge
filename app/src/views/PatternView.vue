@@ -118,9 +118,28 @@ async function runSolution() {
         class="flex flex-col gap-4 scroll-mt-24 lg:sticky lg:top-24 lg:max-h-[calc(100vh-9rem)]"
       >
         <template v-if="pattern.solution && pattern.problem">
-          <div class="flex shrink-0 items-center justify-between">
+          <div class="flex shrink-0 flex-wrap items-center justify-between gap-2">
             <h2 class="text-sm font-semibold tracking-wide text-muted uppercase">Run it</h2>
-            <UButton :loading="running" color="primary" @click="runSolution">Run &amp; measure</UButton>
+            <div class="flex items-center gap-2">
+              <UButton :loading="running" color="primary" @click="runSolution">Run &amp; measure</UButton>
+              <!-- Sits beside Run rather than below the code: the two are the
+                   panel's only actions, and pairing them keeps the second one
+                   in view without depending on the code card's height. -->
+              <UButton
+                v-if="result && result.tests.passed && traceSteps"
+                icon="i-lucide-play"
+                color="neutral"
+                variant="subtle"
+                class="pulse-cta"
+                :title="`Step through ${traceSteps} recorded operations`"
+                @click="diagramOpen = true"
+              >
+                Watch live
+                <template #trailing>
+                  <span class="font-mono text-xs text-dimmed">{{ traceSteps }}</span>
+                </template>
+              </UButton>
+            </div>
           </div>
 
           <UCard
@@ -136,27 +155,6 @@ async function runSolution() {
                   :class="TONE_CLASS[tok.tone]"
                 >{{ tok.text }}</span><br v-if="i < codeLines.length - 1" /></template></code></pre>
           </UCard>
-
-          <!-- Appears only once there's a trace to replay. The diagram opens
-               in a fullscreen modal rather than inline: replaying execution
-               is a focused activity that wants the whole viewport (wide
-               arrays/hashmaps were clipping before), and the Counter.mark()
-               notes narrate it, so it doesn't need the prose beside it. -->
-          <UButton
-            v-if="result && result.tests.passed && traceSteps"
-            icon="i-lucide-play"
-            color="neutral"
-            variant="subtle"
-            size="lg"
-            block
-            class="pulse-cta shrink-0"
-            @click="diagramOpen = true"
-          >
-            Watch live execution
-            <template #trailing>
-              <span class="ml-auto font-mono text-xs text-dimmed">{{ traceSteps }} steps</span>
-            </template>
-          </UButton>
 
           <UAlert v-if="error" class="shrink-0" color="error" variant="subtle" :title="error" />
 
