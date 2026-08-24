@@ -68,6 +68,41 @@
     color: var(--ui-text-highlighted);
   }
 
+  /* Heartbeat pulse for "Watch live execution", which only appears once a
+     run completes and is otherwise easy to miss. Two quick beats then a
+     rest, so it reads as a pulse rather than a blink.
+
+     Animates box-shadow rather than transform: a scaling button nudges the
+     layout around it, while an expanding ring costs nothing and never
+     shifts anything. */
+  .pulse-cta {
+    border-radius: 8px;
+    animation: pulse-cta 2.4s ease-out infinite;
+  }
+  @keyframes pulse-cta {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--ui-primary) 50%, transparent);
+    }
+    12% {
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--ui-primary) 0%, transparent);
+    }
+    24% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--ui-primary) 50%, transparent);
+    }
+    38% {
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--ui-primary) 0%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--ui-primary) 0%, transparent);
+    }
+  }
+  /* Without motion, a static ring still marks it as the thing to click. */
+  @media (prefers-reduced-motion: reduce) {
+    .pulse-cta {
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--ui-primary) 45%, transparent);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

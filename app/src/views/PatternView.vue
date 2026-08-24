@@ -149,7 +149,7 @@ async function runSolution() {
             variant="subtle"
             size="lg"
             block
-            class="shrink-0"
+            class="pulse-cta shrink-0"
             @click="diagramOpen = true"
           >
             Watch live execution
