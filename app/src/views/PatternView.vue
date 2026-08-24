@@ -108,14 +108,28 @@ async function runSolution() {
         </div>
       </div>
 
-      <div id="run-it" class="flex flex-col gap-5 scroll-mt-24 lg:sticky lg:top-24">
+      <!-- Capped to the viewport so the panel never outgrows the screen: the
+           code scrolls inside its own card while the header and the Watch
+           button stay pinned. Without the cap a long solution pushes "Watch
+           live execution" below the fold, and because the panel is sticky
+           you can't scroll down to reach it. -->
+      <div
+        id="run-it"
+        class="flex flex-col gap-4 scroll-mt-24 lg:sticky lg:top-24 lg:max-h-[calc(100vh-9rem)]"
+      >
         <template v-if="pattern.solution && pattern.problem">
-          <div class="flex items-center justify-between">
+          <div class="flex shrink-0 items-center justify-between">
             <h2 class="text-sm font-semibold tracking-wide text-muted uppercase">Run it</h2>
             <UButton :loading="running" color="primary" @click="runSolution">Run &amp; measure</UButton>
           </div>
 
-          <UCard :ui="{ root: GLASS_ROOT, body: 'p-4 overflow-x-auto' }">
+          <UCard
+            :ui="{
+              root: `${GLASS_ROOT} flex min-h-0 flex-1 flex-col`,
+              body: 'p-4 min-h-0 flex-1 overflow-auto',
+            }"
+            class="min-h-[8rem]"
+          >
             <pre class="font-mono text-sm leading-relaxed"><code><template v-for="(line, i) in codeLines" :key="i"><span
                   v-for="(tok, j) in line"
                   :key="j"
@@ -135,6 +149,7 @@ async function runSolution() {
             variant="subtle"
             size="lg"
             block
+            class="shrink-0"
             @click="diagramOpen = true"
           >
             Watch live execution
@@ -143,10 +158,11 @@ async function runSolution() {
             </template>
           </UButton>
 
-          <UAlert v-if="error" color="error" variant="subtle" :title="error" />
+          <UAlert v-if="error" class="shrink-0" color="error" variant="subtle" :title="error" />
 
           <UAlert
             v-if="result && !result.tests.passed"
+            class="shrink-0"
             color="error"
             variant="subtle"
             title="Correctness check failed"
